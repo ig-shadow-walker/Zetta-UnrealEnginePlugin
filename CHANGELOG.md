@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - **Text size for the whole window.** A− and A+ moved from the agent's chat to the Zetta window's header, and now
   make everything in the window larger or smaller — every page, the agent's chat, its History and Memory. The
