@@ -259,7 +259,8 @@ namespace ZettaAgentMarkdown
 	{
 		if (MdStyleSet.IsValid()) return;
 		MdStyleSet = MakeShared<FSlateStyleSet>(TEXT("ZettaAgentMarkdown"));
-		MdFill(UZettaUserSettings::Get()->GetAgentTextSize());
+		// The editor's sizes: the window scales them all with the user's text size (ZettaUI::TextScale).
+		MdFill(0);
 		// The one brush: set once here, not on every resize (the style set owns it).
 		MdStyleSet->Set("Md.CodeBlock", new FSlateRoundedBoxBrush(FLinearColor::FromSRGBColor(FColor(0x14, 0x13, 0x10)), 6.f));
 		FSlateStyleRegistry::RegisterSlateStyle(*MdStyleSet);
@@ -270,12 +271,6 @@ namespace ZettaAgentMarkdown
 		if (!MdStyleSet.IsValid()) return;
 		FSlateStyleRegistry::UnRegisterSlateStyle(*MdStyleSet);
 		MdStyleSet.Reset();
-	}
-
-	void SetTextSize(int32 Step)
-	{
-		if (!MdStyleSet.IsValid()) Initialize();
-		MdFill(Step);
 	}
 
 	const ISlateStyle& Style()

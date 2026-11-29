@@ -24,6 +24,7 @@
 #include "ZettaConfig.h"
 #include "ZettaImageCache.h"
 #include "ZettaModels.h"
+#include "ZettaSettings.h"
 #include "ZettaStyle.h"
 
 #define LOCTEXT_NAMESPACE "Zetta3D"
@@ -197,6 +198,63 @@ namespace ZettaUI
 	}
 
 	FText Credits(int64 Value) { return FText::AsNumber(Value); }
+
+	float TextScale() { return 1.f + 0.1f * UZettaUserSettings::Get()->GetTextSize(); }
+
+	void SetTextSize(int32 Step)
+	{
+		UZettaUserSettings* Settings = UZettaUserSettings::Get();
+		const int32 Next = FMath::Clamp(Step, UZettaUserSettings::TextSizeMin, UZettaUserSettings::TextSizeMax);
+		if (Next == Settings->GetTextSize()) return;
+		Settings->AgentTextSize = Next;
+		Settings->Save();
+	}
+
+	bool HandleTextSizeKey(const FKeyEvent& Event)
+	{
+		// Cmd on a Mac, Ctrl elsewhere — the key the platform uses for its own zoom shortcuts.
+		const bool bAction = PLATFORM_MAC ? Event.IsCommandDown() : Event.IsControlDown();
+		if (!bAction || Event.IsAltDown()) return false;
+		const FKey Key = Event.GetKey();
+		const int32 Current = UZettaUserSettings::Get()->GetTextSize();
+		if (Key == EKeys::Equals || Key == EKeys::Add) SetTextSize(Current + 1);
+		else if (Key == EKeys::Hyphen || Key == EKeys::Subtract) SetTextSize(Current - 1);
+		else if (Key == EKeys::Zero || Key == EKeys::NumPadZero) SetTextSize(0);
+		else return false;
+		return true;
+	}
+
+	TSharedRef<SWidget> TextSizeButtons()
+	{
+		const FText Key = FText::FromString(PLATFORM_MAC ? TEXT("Cmd ") : TEXT("Ctrl+"));
+		auto Quiet = [](const FText& Label, const FText& Tip, TFunction<void()> OnClick, TFunction<bool()> Enabled)
+		{
+			return SNew(SButton)
+				.ButtonStyle(&FAppStyle::Get().GetWidgetStyle<FButtonStyle>("SimpleButton"))
+				.ContentPadding(FMargin(6, 2))
+				.ToolTipText(Tip)
+				.IsEnabled_Lambda([Enabled]() { return Enabled(); })
+				.OnClicked_Lambda([OnClick]() { OnClick(); return FReply::Handled(); })
+				[
+					SNew(STextBlock).Text(Label).Font(FZettaStyle::Font(9))
+				];
+		};
+		return SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				Quiet(FText::FromString(TEXT("A−")),
+					FText::Format(LOCTEXT("SmallerTip", "Smaller text ({0}−). {0}0 sets it back to the editor's size."), Key),
+					[]() { SetTextSize(UZettaUserSettings::Get()->GetTextSize() - 1); },
+					[]() { return UZettaUserSettings::Get()->GetTextSize() > UZettaUserSettings::TextSizeMin; })
+			]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				Quiet(FText::FromString(TEXT("A+")),
+					FText::Format(LOCTEXT("LargerTip", "Larger text ({0}=). {0}0 sets it back to the editor's size."), Key),
+					[]() { SetTextSize(UZettaUserSettings::Get()->GetTextSize() + 1); },
+					[]() { return UZettaUserSettings::Get()->GetTextSize() < UZettaUserSettings::TextSizeMax; })
+			];
+	}
 
 	FString ReadImageFile(const FString& Path, TArray<uint8>& OutBytes, FString& OutContentType)
 	{

@@ -379,21 +379,6 @@ TSharedRef<SWidget> SZettaAgentPage::MakeToolbar()
 				}), LOCTEXT("AgentUI.NewChatTip", "Start a new conversation"))
 			]
 			+ SHorizontalBox::Slot().FillWidth(1.f)
-			// Text size: smaller and larger, kept for next time — also Cmd − / Cmd = (Ctrl on Windows), Cmd 0 back to standard.
-			+ SHorizontalBox::Slot().AutoWidth()
-			[
-				ZettaAgentCards::QuietButton(FText::FromString(TEXT("A−")),
-					FSimpleDelegate::CreateLambda([this]() { SetTextSize(UZettaUserSettings::Get()->GetAgentTextSize() - 1); }),
-					FText::Format(LOCTEXT("AgentUI.SmallerTip", "Smaller text ({0}−). {0}0 sets it back."), FText::FromString(PLATFORM_MAC ? TEXT("Cmd") : TEXT("Ctrl+"))),
-					MakeAttributeLambda([]() { return UZettaUserSettings::Get()->GetAgentTextSize() > UZettaUserSettings::AgentTextSizeMin; }))
-			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 6, 0)
-			[
-				ZettaAgentCards::QuietButton(FText::FromString(TEXT("A+")),
-					FSimpleDelegate::CreateLambda([this]() { SetTextSize(UZettaUserSettings::Get()->GetAgentTextSize() + 1); }),
-					FText::Format(LOCTEXT("AgentUI.LargerTip", "Larger text ({0}=). {0}0 sets it back."), FText::FromString(PLATFORM_MAC ? TEXT("Cmd") : TEXT("Ctrl+"))),
-					MakeAttributeLambda([]() { return UZettaUserSettings::Get()->GetAgentTextSize() < UZettaUserSettings::AgentTextSizeMax; }))
-			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 4, 0)
 			[
 				PanelButton(LOCTEXT("AgentUI.Memory", "Memory"), LOCTEXT("AgentUI.MemoryTip", "What the agent remembers about this project, and its brief"), EPanel::Memory)
@@ -772,7 +757,7 @@ TSharedRef<SWidget> SZettaAgentPage::MakeComposer()
 				SNew(SBox).MinDesiredHeight(54).MaxDesiredHeight(220)
 				[
 					SAssignNew(Input, SMultiLineEditableTextBox)
-					.Font_Lambda([]() { return FZettaStyle::Font(10 + UZettaUserSettings::Get()->GetAgentTextSize()); })
+					.Font(FZettaStyle::Font(10))
 					.HintText(LOCTEXT("AgentUI.ComposerHint", "Ask the agent to build something — “add a third-person character with a follow camera”… Type @ to tag actors and assets."))
 					.AutoWrapText(true)
 					.AllowMultiLine(true)
@@ -1275,7 +1260,6 @@ void SZettaAgentPage::RenderAttachments()
 
 FReply SZettaAgentPage::OnInputKeyDown(const FGeometry&, const FKeyEvent& Event)
 {
-	if (HandleTextSizeKey(Event)) return FReply::Handled();
 	const FKey Key = Event.GetKey();
 	if (bMentionOpen)
 	{
@@ -1318,39 +1302,8 @@ FReply SZettaAgentPage::OnInputKeyDown(const FGeometry&, const FKeyEvent& Event)
 	return FReply::Unhandled();
 }
 
-bool SZettaAgentPage::HandleTextSizeKey(const FKeyEvent& Event)
-{
-	// Cmd on a Mac, Ctrl elsewhere — the key the platform uses for its own zoom shortcuts.
-	const bool bAction = PLATFORM_MAC ? Event.IsCommandDown() : Event.IsControlDown();
-	if (!bAction || Event.IsAltDown()) return false;
-	const FKey Key = Event.GetKey();
-	const int32 Current = UZettaUserSettings::Get()->GetAgentTextSize();
-	if (Key == EKeys::Equals || Key == EKeys::Add) SetTextSize(Current + 1);
-	else if (Key == EKeys::Hyphen || Key == EKeys::Subtract) SetTextSize(Current - 1);
-	else if (Key == EKeys::Zero || Key == EKeys::NumPadZero) SetTextSize(0);
-	else return false;
-	return true;
-}
-
-void SZettaAgentPage::SetTextSize(int32 Step)
-{
-	UZettaUserSettings* Settings = UZettaUserSettings::Get();
-	const int32 Next = FMath::Clamp(Step, UZettaUserSettings::AgentTextSizeMin, UZettaUserSettings::AgentTextSizeMax);
-	if (Next == Settings->GetAgentTextSize()) return;
-	Settings->AgentTextSize = Next;
-	Settings->Save();
-	ZettaAgentMarkdown::SetTextSize(Next);
-	// Rich text copies its styles when it's built: draw every message again at the new size.
-	if (List.IsValid()) List->ClearChildren();
-	Rows.Reset();
-	WelcomeWidget.Reset();
-	LastCount = 0;
-	RenderTranscript();
-}
-
 FReply SZettaAgentPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
 {
-	if (HandleTextSizeKey(InKeyEvent)) return FReply::Handled();
 	if (InKeyEvent.GetKey() == EKeys::Escape && FZettaAgentRuntime::Get().IsBusy())
 	{
 		FZettaAgentRuntime::Get().Stop();

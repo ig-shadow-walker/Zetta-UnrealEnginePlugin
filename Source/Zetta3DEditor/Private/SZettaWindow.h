@@ -24,6 +24,7 @@ public:
 	virtual ~SZettaWindow() override;
 
 	void ShowPage(FName Page);
+	virtual FReply OnPreviewKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
 
 private:
 	void Rebuild();

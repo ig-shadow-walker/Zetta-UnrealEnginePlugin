@@ -12,6 +12,7 @@
 #include "Widgets/Input/SComboButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SDPIScaler.h"
 #include "Widgets/Layout/SSeparator.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/SBoxPanel.h"
@@ -30,14 +31,19 @@ void SZettaWindow::Construct(const FArguments& InArgs)
 	Current = InArgs._InitialPage;
 	ChildSlot
 	[
-		SAssignNew(Root, SWidgetSwitcher)
-		+ SWidgetSwitcher::Slot()[MakeSignIn()]
-		+ SWidgetSwitcher::Slot()
+		// The whole window at the user's text size — see ZettaUI::TextScale. Read every frame, so a change shows at once.
+		SNew(SDPIScaler)
+		.DPIScale_Lambda([]() { return ZettaUI::TextScale(); })
 		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[MakeHeader()]
-			+ SVerticalBox::Slot().AutoHeight()[SNew(SSeparator).Thickness(1.f)]
-			+ SVerticalBox::Slot().FillHeight(1.f)[SAssignNew(Pages, SWidgetSwitcher)]
+			SAssignNew(Root, SWidgetSwitcher)
+			+ SWidgetSwitcher::Slot()[MakeSignIn()]
+			+ SWidgetSwitcher::Slot()
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[MakeHeader()]
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SSeparator).Thickness(1.f)]
+				+ SVerticalBox::Slot().FillHeight(1.f)[SAssignNew(Pages, SWidgetSwitcher)]
+			]
 		]
 	];
 
@@ -46,6 +52,13 @@ void SZettaWindow::Construct(const FArguments& InArgs)
 	ShowHandle = FZetta3DEditorModule::Get().OnShowPage.AddSP(this, &SZettaWindow::ShowPage);
 	RebuildTabs();
 	Rebuild();
+}
+
+FReply SZettaWindow::OnPreviewKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
+{
+	// Before any page or text box sees it, so the shortcut works wherever the focus is in the window.
+	if (ZettaUI::HandleTextSizeKey(InKeyEvent)) return FReply::Handled();
+	return SCompoundWidget::OnPreviewKeyDown(MyGeometry, InKeyEvent);
 }
 
 SZettaWindow::~SZettaWindow()
@@ -130,6 +143,10 @@ TSharedRef<SWidget> SZettaWindow::MakeHeader()
 				.Visibility_Lambda([]() { return FZettaJobs::Get().RunningCount() > 0 ? EVisibility::Visible : EVisibility::Collapsed; })
 				.Text_Lambda([]() { return FText::Format(LOCTEXT("JobsRunning", "{0} running"), FZettaJobs::Get().RunningCount()); })
 				.ColorAndOpacity(FSlateColor(FZettaStyle::Accent()))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)
+			[
+				ZettaUI::TextSizeButtons()
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[

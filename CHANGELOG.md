@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Text size for the whole window.** A− and A+ moved from the agent's chat to the Zetta window's header, and now
+  make everything in the window larger or smaller — every page, the agent's chat, its History and Memory. The
+  standard size is the editor's own, and Editor Preferences › Appearance › Application Scale still scales it as it
+  does the editor. Cmd − / Cmd = (Ctrl on Windows) work anywhere in the window, and Cmd 0 goes back to the editor's
+  size. A size you chose in 0.1.0 carries over.
+
 ## 0.1.0 — first release (beta)
 
 A prebuilt release for **macOS** (Apple Silicon and Intel) on Unreal Engine 5.8. A prebuilt Windows build is coming

@@ -43,6 +43,18 @@ namespace ZettaUI
 
 	/** Credit count as the header shows it: "1,240". */
 	ZETTA3DEDITOR_API FText Credits(int64 Value);
+
+	/**
+	 * TEXT SIZE FOR THE WHOLE WINDOW (2026-11-28). Step 0 is the editor's own size — and Editor Preferences ›
+	 * Appearance › Application Scale still scales everything, as it does the editor. Each step makes the whole Zetta
+	 * window a tenth larger or smaller: every page, the agent's chat, its History and Memory. Kept per user.
+	 */
+	ZETTA3DEDITOR_API float TextScale();
+	ZETTA3DEDITOR_API void SetTextSize(int32 Step);
+	/** Cmd = / Cmd − / Cmd 0 (Ctrl on Windows): larger, smaller, the editor's size. True when the key was one of them. */
+	ZETTA3DEDITOR_API bool HandleTextSizeKey(const FKeyEvent& Event);
+	/** A− and A+, each disabled at its end of the range. */
+	ZETTA3DEDITOR_API TSharedRef<SWidget> TextSizeButtons();
 }
 
 /** A picture from a URL (thumbnail, preview) with a placeholder until it loads. */

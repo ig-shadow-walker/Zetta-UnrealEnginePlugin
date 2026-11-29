@@ -117,13 +117,16 @@ public:
 	UPROPERTY(config)
 	FString AgentMode = TEXT("agent");
 
-	/** Agent: how far the chat's text is from its standard size, in points — the A− / A+ in its toolbar. */
+	/**
+	 * How far the Zetta window's text is from the editor's own size, in steps of a tenth — the A− / A+ in its header
+	 * (ZettaUI::TextScale). Named for the agent's chat, where it began in 0.1.0: the name keeps what was saved then.
+	 */
 	UPROPERTY(config)
 	int32 AgentTextSize = 0;
 
-	static constexpr int32 AgentTextSizeMin = -2;
-	static constexpr int32 AgentTextSizeMax = 8;
-	int32 GetAgentTextSize() const { return FMath::Clamp(AgentTextSize, AgentTextSizeMin, AgentTextSizeMax); }
+	static constexpr int32 TextSizeMin = -2;
+	static constexpr int32 TextSizeMax = 8;
+	int32 GetTextSize() const { return FMath::Clamp(AgentTextSize, TextSizeMin, TextSizeMax); }
 
 	void Save() { SaveConfig(); }
 

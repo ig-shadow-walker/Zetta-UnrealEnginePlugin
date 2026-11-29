@@ -104,10 +104,6 @@ private:
 		TSharedPtr<SBox> Box;
 	};
 	TArray<FRow> Rows;
-	/** The chat's text size (points from the standard): restyles the transcript and the message box. */
-	void SetTextSize(int32 Step);
-	/** Cmd/Ctrl + = / − / 0 anywhere in the chat: larger, smaller, standard. */
-	bool HandleTextSizeKey(const FKeyEvent& Event);
 	TSharedPtr<SScrollBox> Scroll;
 	TSharedPtr<SVerticalBox> List;
 	TSharedPtr<SWidget> WelcomeWidget;

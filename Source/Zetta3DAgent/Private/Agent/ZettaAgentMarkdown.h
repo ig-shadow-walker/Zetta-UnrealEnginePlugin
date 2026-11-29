@@ -17,8 +17,6 @@ namespace ZettaAgentMarkdown
 	void Initialize();
 	void Shutdown();
 	const ISlateStyle& Style();
-	/** Rebuilds the styles at the user's chat text size (points from the standard). Widgets made after this use it. */
-	void SetTextSize(int32 Step);
 
 	TSharedRef<SWidget> Render(const FString& Markdown);
 	/**
